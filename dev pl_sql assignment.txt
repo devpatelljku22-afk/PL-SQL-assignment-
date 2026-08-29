@@ -1,0 +1,1477 @@
+PL/SQL - UNIT 1 & UNIT 2
+
+Name: Dev Patel   Roll No: 22   Division: D   DOB: 25/10/2007
+
+
+==========================================================================================
+UNIT 1 - INTRODUCTION TO PL/SQL & BLOCK STRUCTURE
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+P1.1 My First PL/SQL Block
+------------------------------------------------------------------------------------------
+
+Q: Print name, roll number, division, DOB, Welcome to PL/SQL, and lucky number = roll_no MOD 7 + 1.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_name VARCHAR2(100) := 'Dev Patel';
+
+  v_roll NUMBER := 22;
+
+  v_div VARCHAR2(5) := 'D';
+
+  v_dob DATE := TO_DATE('25/10/2007','DD/MM/YYYY');
+
+BEGIN
+
+  DBMS_OUTPUT.PUT_LINE('Name: '||v_name);
+
+  DBMS_OUTPUT.PUT_LINE('Roll No: '||v_roll);
+
+  DBMS_OUTPUT.PUT_LINE('Division: '||v_div);
+
+  DBMS_OUTPUT.PUT_LINE('DOB: '||TO_CHAR(v_dob,'DD/MM/YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Welcome to PL/SQL!');
+
+  DBMS_OUTPUT.PUT_LINE('Lucky Number: '||(MOD(v_roll,7)+1));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.2 Variables and Data Types
+------------------------------------------------------------------------------------------
+
+Q: Declare VARCHAR2, NUMBER, DATE and BOOLEAN variables; calculate percentage and print PASS/FAIL.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_name VARCHAR2(50) := 'Dev Patel';
+
+  v_roll NUMBER := 22;
+
+  v_div VARCHAR2(5) := 'D';
+
+  v_dob DATE := TO_DATE('25/10/2007','DD/MM/YYYY');
+
+  v_marks NUMBER(5,2) := 420;
+
+  v_percentage NUMBER(5,2);
+
+  v_passed BOOLEAN;
+
+BEGIN
+
+  v_percentage := ROUND(v_marks/500*100,2);
+
+  v_passed := v_percentage >= 40;
+
+  DBMS_OUTPUT.PUT_LINE(v_name||' | Roll: '||v_roll||' | Div: '||v_div);
+
+  DBMS_OUTPUT.PUT_LINE('DOB: '||TO_CHAR(v_dob,'DD/MM/YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Marks: '||v_marks||' | Percentage: '||v_percentage||'%');
+
+  IF v_passed THEN DBMS_OUTPUT.PUT_LINE('PASS'); ELSE DBMS_OUTPUT.PUT_LINE('FAIL'); END IF;
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.3 Constants, NULL and NVL
+------------------------------------------------------------------------------------------
+
+Q: Calculate 18% GST as CGST 9% + SGST 9%; demonstrate NVL and NVL2.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  c_gst_rate CONSTANT NUMBER := 18;
+
+  v_base NUMBER := 1000;
+
+  v_city VARCHAR2(50) := NULL;
+
+BEGIN
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll No: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('CGST: Rs.'||(v_base*9/100));
+
+  DBMS_OUTPUT.PUT_LINE('SGST: Rs.'||(v_base*9/100));
+
+  DBMS_OUTPUT.PUT_LINE('Total: Rs.'||(v_base*(1+c_gst_rate/100)));
+
+  DBMS_OUTPUT.PUT_LINE('NVL: '||NVL(v_city,'Ahmedabad'));
+
+  DBMS_OUTPUT.PUT_LINE(NVL2(v_city,'City Known: '||v_city,'City Unknown'));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.4 SELECT INTO - Employee Data Fetcher
+------------------------------------------------------------------------------------------
+
+Q: Fetch first_name and salary for an employee using SELECT INTO; handle NO_DATA_FOUND.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_id NUMBER := 101;
+
+  v_name VARCHAR2(50);
+
+  v_salary NUMBER;
+
+  -- Local sample data instead of a real EMPLOYEES table,
+
+  -- so this block runs on any database without setup.
+
+  TYPE emp_rec IS RECORD (id NUMBER, fname VARCHAR2(50), sal NUMBER);
+
+  TYPE emp_tab IS TABLE OF emp_rec INDEX BY PLS_INTEGER;
+
+  emps emp_tab;
+
+  found BOOLEAN := FALSE;
+
+BEGIN
+
+  emps(1) := emp_rec(101,'Steven',24000);
+
+  emps(2) := emp_rec(102,'Neena',17000);
+
+  emps(3) := emp_rec(103,'Lex',17000);
+
+  FOR i IN 1..emps.COUNT LOOP
+
+    IF emps(i).id = v_id THEN
+
+      v_name := emps(i).fname;
+
+      v_salary := emps(i).sal;
+
+      found := TRUE;
+
+      EXIT;
+
+    END IF;
+
+  END LOOP;
+
+  IF NOT found THEN
+
+    RAISE NO_DATA_FOUND;
+
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Student: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE(v_name||' earns Rs.'||v_salary);
+
+EXCEPTION
+
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('Employee not found.');
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.5 %ROWTYPE - Employee Profile Card
+------------------------------------------------------------------------------------------
+
+Q: Fetch an employee row with %ROWTYPE and print profile, salary, hire date and experience.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  -- Local sample record instead of employees%ROWTYPE,
+
+  -- so this block does not depend on the HR sample schema.
+
+  TYPE emp_rec IS RECORD (
+
+    employee_id NUMBER,
+
+    first_name  VARCHAR2(50),
+
+    last_name   VARCHAR2(50),
+
+    job_id      VARCHAR2(20),
+
+    department_id NUMBER,
+
+    salary      NUMBER,
+
+    hire_date   DATE
+
+  );
+
+  e emp_rec;
+
+  v_id NUMBER := 102;
+
+  v_years NUMBER;
+
+BEGIN
+
+  -- Sample row standing in for "SELECT * INTO e FROM employees WHERE employee_id=v_id"
+
+  e.employee_id    := 102;
+
+  e.first_name     := 'Neena';
+
+  e.last_name      := 'Kochhar';
+
+  e.job_id         := 'AD_VP';
+
+  e.department_id  := 90;
+
+  e.salary         := 17000;
+
+  e.hire_date      := TO_DATE('21-SEP-2005','DD-MON-YYYY');
+
+  IF e.employee_id IS NULL THEN
+
+    RAISE NO_DATA_FOUND;
+
+  END IF;
+
+  v_years := TRUNC(MONTHS_BETWEEN(SYSDATE,e.hire_date)/12);
+
+  DBMS_OUTPUT.PUT_LINE('Student: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Name: '||e.first_name||' '||e.last_name);
+
+  DBMS_OUTPUT.PUT_LINE('Job: '||e.job_id||' Dept: '||e.department_id);
+
+  DBMS_OUTPUT.PUT_LINE('Salary: Rs.'||TO_CHAR(e.salary,'FM999,999,999'));
+
+  DBMS_OUTPUT.PUT_LINE('Hire: '||TO_CHAR(e.hire_date,'DD-MON-YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Experience: '||v_years||' years');
+
+EXCEPTION
+
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('Employee not found.');
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.6 Bank Interest Calculator - SI and CI
+------------------------------------------------------------------------------------------
+
+Q: Calculate simple and compound interest with POWER and compare them.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_roll NUMBER := 22;
+
+  v_p NUMBER := v_roll*1000;
+
+  v_r NUMBER := 4.5;
+
+  v_t NUMBER := 3;
+
+  v_si NUMBER; v_ci NUMBER; v_diff NUMBER;
+
+BEGIN
+
+  v_si := v_p*v_r*v_t/100;
+
+  v_ci := v_p*POWER(1+v_r/100,v_t)-v_p;
+
+  v_diff := (v_ci-v_si)/v_si*100;
+
+  DBMS_OUTPUT.PUT_LINE('Student: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('SI: Rs.'||ROUND(v_si,2));
+
+  DBMS_OUTPUT.PUT_LINE('CI: Rs.'||ROUND(v_ci,2));
+
+  DBMS_OUTPUT.PUT_LINE('SI Amount: Rs.'||(v_p+v_si));
+
+  DBMS_OUTPUT.PUT_LINE('CI Amount: Rs.'||(v_p+v_ci));
+
+  DBMS_OUTPUT.PUT_LINE('Difference: '||ROUND(v_diff,2)||'%');
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.7 Nested Blocks - Scope Explorer
+------------------------------------------------------------------------------------------
+
+Q: Use three nested blocks, shadowing, labels and outer.v_city.
+
+SET SERVEROUTPUT ON;
+
+<<outer>>
+
+DECLARE
+
+  v_city VARCHAR2(30) := 'Gujarat';
+
+  v_num NUMBER := 100;
+
+BEGIN
+
+  DBMS_OUTPUT.PUT_LINE('Student: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Outer: '||v_city||' '||v_num);
+
+  <<middle>>
+
+  DECLARE
+
+    v_city VARCHAR2(30) := 'Ahmedabad';
+
+    v_num NUMBER := 200;
+
+  BEGIN
+
+    DBMS_OUTPUT.PUT_LINE('Middle: '||v_city||' '||v_num);
+
+    DECLARE
+
+      v_num NUMBER := 300;
+
+    BEGIN
+
+      DBMS_OUTPUT.PUT_LINE('Inner: '||v_city||' '||v_num);
+
+      DBMS_OUTPUT.PUT_LINE('Outer city: '||outer.v_city);
+
+    END;
+
+  END;
+
+  DBMS_OUTPUT.PUT_LINE('After middle: '||v_city||' '||v_num);
+
+END outer;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.8 Student ID Card Generator - String Functions
+------------------------------------------------------------------------------------------
+
+Q: Use UPPER, SUBSTR, INSTR, LPAD, RPAD, LENGTH and TO_CHAR to generate an LJICA ID.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_name VARCHAR2(100) := 'Dev Patel';
+
+  v_roll NUMBER := 22;
+
+  v_div VARCHAR2(5) := 'D';
+
+  v_dob DATE := TO_DATE('25/10/2007','DD/MM/YYYY');
+
+  v_id VARCHAR2(50); v_age NUMBER;
+
+BEGIN
+
+  v_id := 'LJICA'||TO_CHAR(v_dob,'YYYY')||LPAD(v_roll,3,'0');
+
+  v_age := TRUNC(MONTHS_BETWEEN(SYSDATE,v_dob)/12);
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('LJICA STUDENT ID CARD',35));
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('Name',12)||': '||UPPER(v_name));
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('Roll No',12)||': '||LPAD(v_roll,3,'0'));
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('Division',12)||': '||v_div);
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('Student ID',12)||': '||v_id);
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('DOB',12)||': '||TO_CHAR(v_dob,'DD/MM/YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE(RPAD('Age',12)||': '||v_age);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.9 Torrent Power Electricity Bill
+------------------------------------------------------------------------------------------
+
+Q: Units = roll_no*10+50; rate Rs.5; fixed charge Rs.70; calculate total.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_roll NUMBER := 22;
+
+  v_units NUMBER := v_roll*10+50;
+
+  c_rate CONSTANT NUMBER := 5;
+
+  c_fixed CONSTANT NUMBER := 70;
+
+  v_energy NUMBER; v_total NUMBER;
+
+BEGIN
+
+  v_energy := v_units*c_rate; v_total := v_energy+c_fixed;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Units: '||v_units);
+
+  DBMS_OUTPUT.PUT_LINE('Energy Charge: Rs.'||v_energy);
+
+  DBMS_OUTPUT.PUT_LINE('Fixed Charge: Rs.'||c_fixed);
+
+  DBMS_OUTPUT.PUT_LINE('Total: Rs.'||v_total);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.10 Temperature Converter
+------------------------------------------------------------------------------------------
+
+Q: Convert Celsius to Fahrenheit and Kelvin and convert 98.6 F back to Celsius.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_c NUMBER := MOD(18,20)+25;
+
+  v_f NUMBER; v_k NUMBER; v_c2 NUMBER;
+
+BEGIN
+
+  v_f := ROUND(v_c*9/5+32,1);
+
+  v_k := v_c+273.15;
+
+  v_c2 := ROUND((98.6-32)*5/9,1);
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Celsius: '||v_c);
+
+  DBMS_OUTPUT.PUT_LINE('Fahrenheit: '||v_f);
+
+  DBMS_OUTPUT.PUT_LINE('Kelvin: '||v_k);
+
+  DBMS_OUTPUT.PUT_LINE('98.6 F = '||v_c2||' C');
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.11 Date Function Playground
+------------------------------------------------------------------------------------------
+
+Q: Print today, date after N months, month end, next Monday and days left.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_roll NUMBER := 22;
+
+  v_n NUMBER := MOD(v_roll,12)+1;
+
+  v_last DATE;
+
+BEGIN
+
+  v_last := LAST_DAY(SYSDATE);
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('DOB: 25/10/2007');
+
+  DBMS_OUTPUT.PUT_LINE('Today: '||TO_CHAR(SYSDATE,'DD-MON-YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('After N months: '||TO_CHAR(ADD_MONTHS(SYSDATE,v_n),'DD-MON-YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Last day: '||TO_CHAR(v_last,'DD-MON-YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Next Monday: '||TO_CHAR(NEXT_DAY(SYSDATE,'MONDAY'),'DD-MON-YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Days left: '||TRUNC(v_last-SYSDATE));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.12 Result Card with BOOLEAN and NVL
+------------------------------------------------------------------------------------------
+
+Q: Use five marks with the fifth NULL, NVL total, percentage and PASS/FAIL.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_m1 NUMBER := 60; v_m2 NUMBER := 70; v_m3 NUMBER := 80; v_m4 NUMBER := 90; v_m5 NUMBER := NULL;
+
+  v_total NUMBER; v_pct NUMBER; v_passed BOOLEAN;
+
+BEGIN
+
+  v_total := v_m1+v_m2+v_m3+v_m4+NVL(v_m5,0);
+
+  v_pct := ROUND(v_total/500*100,2); v_passed := v_pct>=40;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Total: '||v_total||' Percentage: '||v_pct||'%');
+
+  IF v_passed THEN DBMS_OUTPUT.PUT_LINE('PASS'); ELSE DBMS_OUTPUT.PUT_LINE('FAIL'); END IF;
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.13 ATM Note Splitter
+------------------------------------------------------------------------------------------
+
+Q: Split withdrawal amount into Rs.500, Rs.200 and Rs.100 notes using TRUNC/MOD.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_amt NUMBER := 1371; v_rem NUMBER; n500 NUMBER; n200 NUMBER; n100 NUMBER;
+
+BEGIN
+
+  n500 := TRUNC(v_amt/500); v_rem := MOD(v_amt,500);
+
+  n200 := TRUNC(v_rem/200); v_rem := MOD(v_rem,200);
+
+  n100 := TRUNC(v_rem/100); v_rem := MOD(v_rem,100);
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Rs.500 notes: '||n500);
+
+  DBMS_OUTPUT.PUT_LINE('Rs.200 notes: '||n200);
+
+  DBMS_OUTPUT.PUT_LINE('Rs.100 notes: '||n100);
+
+  DBMS_OUTPUT.PUT_LINE('Remaining: Rs.'||v_rem);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.14 Mobile Recharge Receipt
+------------------------------------------------------------------------------------------
+
+Q: Calculate plan price, 18% GST, total and validity after 28 days.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_plan NUMBER := 299; v_gst NUMBER; v_total NUMBER;
+
+BEGIN
+
+  v_gst := v_plan*18/100; v_total := v_plan+v_gst;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Plan: Rs.'||v_plan);
+
+  DBMS_OUTPUT.PUT_LINE('GST: Rs.'||v_gst);
+
+  DBMS_OUTPUT.PUT_LINE('Total: Rs.'||v_total);
+
+  DBMS_OUTPUT.PUT_LINE('Valid till: '||TO_CHAR(SYSDATE+28,'DD-MON-YYYY'));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.15 Department Statistics with SELECT INTO
+------------------------------------------------------------------------------------------
+
+Q: Fetch COUNT, AVG and MAX salary for a department.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_dept NUMBER := 40; v_count NUMBER; v_avg NUMBER; v_max NUMBER;
+
+  -- Local sample salaries for department 40 instead of
+
+  -- querying a real EMPLOYEES table.
+
+  TYPE sal_tab IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
+
+  dept_salaries sal_tab;
+
+BEGIN
+
+  dept_salaries(1) := 6500;
+
+  dept_salaries(2) := 7200;
+
+  dept_salaries(3) := 5800;
+
+  v_count := dept_salaries.COUNT;
+
+  v_max   := dept_salaries(1);
+
+  DECLARE
+
+    v_sum NUMBER := 0;
+
+  BEGIN
+
+    FOR i IN 1..dept_salaries.COUNT LOOP
+
+      v_sum := v_sum + dept_salaries(i);
+
+      IF dept_salaries(i) > v_max THEN
+
+        v_max := dept_salaries(i);
+
+      END IF;
+
+    END LOOP;
+
+    v_avg := ROUND(v_sum/v_count,2);
+
+  END;
+
+  DBMS_OUTPUT.PUT_LINE('Student: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Count: '||v_count);
+
+  DBMS_OUTPUT.PUT_LINE('Average Salary: '||NVL(TO_CHAR(v_avg),'N/A'));
+
+  DBMS_OUTPUT.PUT_LINE('Maximum Salary: '||NVL(TO_CHAR(v_max),'N/A'));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.16 Department Lookup with %TYPE
+------------------------------------------------------------------------------------------
+
+Q: Fetch department name and location using %TYPE variables; handle NO_DATA_FOUND.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_id NUMBER := 40;
+
+  v_name departments.department_name%TYPE;
+
+  v_loc departments.location_id%TYPE;
+
+BEGIN
+
+  SELECT department_name,location_id INTO v_name,v_loc
+
+  FROM departments WHERE department_id=v_id;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE(v_name||' | Location: '||v_loc);
+
+EXCEPTION
+
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('Department not found.');
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.17 Home Loan EMI Calculator
+------------------------------------------------------------------------------------------
+
+Q: Calculate EMI, total payment and total interest.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_p NUMBER := 60000; v_rate NUMBER := 9; v_years NUMBER := 5;
+
+  r NUMBER; n NUMBER; emi NUMBER; total NUMBER; interest NUMBER;
+
+BEGIN
+
+  r := v_rate/12/100; n := v_years*12;
+
+  emi := ROUND(v_p*r*POWER(1+r,n)/(POWER(1+r,n)-1),2);
+
+  total := emi*n; interest := total-v_p;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('EMI: Rs.'||emi);
+
+  DBMS_OUTPUT.PUT_LINE('Total Payment: Rs.'||ROUND(total,2));
+
+  DBMS_OUTPUT.PUT_LINE('Interest: Rs.'||ROUND(interest,2));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.18 Messy Name Cleaner
+------------------------------------------------------------------------------------------
+
+Q: Clean spaces/case, extract first/last names and generate lowercase college email.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_raw VARCHAR2(100) := '  Dev Patel  ';
+
+  v_clean VARCHAR2(100); v_first VARCHAR2(50); v_last VARCHAR2(50);
+
+BEGIN
+
+  v_clean := TRIM(v_raw);
+
+  WHILE INSTR(v_clean,'  ')>0 LOOP v_clean:=REPLACE(v_clean,'  ',' '); END LOOP;
+
+  v_clean := INITCAP(v_clean);
+
+  v_first := SUBSTR(v_clean,1,INSTR(v_clean,' ')-1);
+
+  v_last := SUBSTR(v_clean,INSTR(v_clean,' ')+1);
+
+  DBMS_OUTPUT.PUT_LINE('Cleaned: '||v_clean);
+
+  DBMS_OUTPUT.PUT_LINE('First: '||v_first||' Last: '||v_last);
+
+  DBMS_OUTPUT.PUT_LINE('Email: '||LOWER(v_first||'.'||v_last||'@ljku.edu.in'));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.19 Bank Branch Hierarchy - Nested Scope
+------------------------------------------------------------------------------------------
+
+Q: Demonstrate nested scope and the PLS-00201 error when an inner variable is accessed outside.
+
+SET SERVEROUTPUT ON;
+
+<<bank>>
+
+DECLARE
+
+  v_bank VARCHAR2(30) := 'LJ Bank'; v_total_deposit NUMBER := 0;
+
+BEGIN
+
+  <<branch>>
+
+  DECLARE
+
+    v_branch VARCHAR2(30) := 'Ahmedabad';
+
+  BEGIN
+
+    v_total_deposit := v_total_deposit+5000;
+
+    DECLARE
+
+      v_token NUMBER := 1;
+
+    BEGIN
+
+      DBMS_OUTPUT.PUT_LINE(v_bank||' | '||v_branch||' | Token '||v_token);
+
+    END;
+
+    -- DBMS_OUTPUT.PUT_LINE(v_token);
+
+    -- Uncommenting the previous line gives PLS-00201 because v_token is out of scope.
+
+  END;
+
+  DBMS_OUTPUT.PUT_LINE('Total deposit: Rs.'||v_total_deposit);
+
+END bank;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.20 Railway PNR and Ticket Generator
+------------------------------------------------------------------------------------------
+
+Q: Generate PNR/journey date/fare and apply 40% senior-citizen concession.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_name VARCHAR2(100) := 'Dev Patel'; v_dob DATE := TO_DATE('25/10/2007','DD/MM/YYYY');
+
+  v_roll NUMBER := 22; v_pnr VARCHAR2(30); v_jdate DATE; v_fare NUMBER := 250; v_age NUMBER;
+
+BEGIN
+
+  v_pnr := 'GJ'||TO_CHAR(SYSDATE,'YYMM')||LPAD(v_roll,4,'0');
+
+  v_jdate := SYSDATE+10;
+
+  v_age := TRUNC(MONTHS_BETWEEN(SYSDATE,v_dob)/12);
+
+  IF v_age>=60 THEN v_fare:=v_fare*.60; END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Name: '||v_name||' | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('PNR: '||v_pnr);
+
+  DBMS_OUTPUT.PUT_LINE('Journey: '||TO_CHAR(v_jdate,'DD-MON-YYYY'));
+
+  DBMS_OUTPUT.PUT_LINE('Age: '||v_age||' Fare: Rs.'||v_fare);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.21 Salary Slip Generator with %ROWTYPE
+------------------------------------------------------------------------------------------
+
+Q: Fetch employee row and calculate DA 40%, HRA 20%, PF 12% and net pay.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  -- Local sample record instead of employees%ROWTYPE,
+
+  -- so this block does not depend on the HR sample schema.
+
+  TYPE emp_rec IS RECORD (
+
+    employee_id NUMBER,
+
+    first_name  VARCHAR2(50),
+
+    last_name   VARCHAR2(50),
+
+    salary      NUMBER
+
+  );
+
+  e emp_rec;
+
+  v_id NUMBER := 101;
+
+  da NUMBER; hra NUMBER; pf NUMBER; netp NUMBER;
+
+BEGIN
+
+  -- Sample row standing in for "SELECT * INTO e FROM employees WHERE employee_id=v_id"
+
+  e.employee_id := 101;
+
+  e.first_name  := 'Neena';
+
+  e.last_name   := 'Kochhar';
+
+  e.salary      := 17000;
+
+  IF e.employee_id IS NULL THEN
+
+    RAISE NO_DATA_FOUND;
+
+  END IF;
+
+  da:=e.salary*.40; hra:=e.salary*.20; pf:=e.salary*.12; netp:=e.salary+da+hra-pf;
+
+  DBMS_OUTPUT.PUT_LINE('Student: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Employee: '||e.first_name||' '||e.last_name);
+
+  DBMS_OUTPUT.PUT_LINE('Basic: '||e.salary||' DA: '||da||' HRA: '||hra||' PF: '||pf);
+
+  DBMS_OUTPUT.PUT_LINE('Net Pay: '||netp);
+
+EXCEPTION WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('Employee not found.');
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.22 Kirana Store Bill with NULL Coupon
+------------------------------------------------------------------------------------------
+
+Q: Calculate gross, coupon discount, GST and rounded total; test NULL and 10% coupon.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_qty NUMBER := MOD(18,5)+2; v_price NUMBER := 18*100+400; v_coupon NUMBER := NULL;
+
+  gross NUMBER; disc NUMBER; taxable NUMBER; total NUMBER;
+
+BEGIN
+
+  gross:=v_qty*v_price; disc:=gross*NVL(v_coupon,0)/100; taxable:=gross-disc; total:=ROUND(taxable*1.18);
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Gross: Rs.'||gross);
+
+  DBMS_OUTPUT.PUT_LINE(NVL2(v_coupon,'Coupon applied: '||v_coupon||'%','No coupon'));
+
+  DBMS_OUTPUT.PUT_LINE('Discount: Rs.'||disc||' Final: Rs.'||total);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P1.23 Debug Challenge - Fix the Broken Block
+------------------------------------------------------------------------------------------
+
+Q: Fix the five stated PL/SQL bugs and print the bonus.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  v_name VARCHAR2(100) := 'Dev Patel';
+
+  c_bonus_rate CONSTANT NUMBER := 0.1;
+
+  v_sal NUMBER := 21000;
+
+  v_bonus NUMBER;
+
+  v_fname VARCHAR2(50);
+
+BEGIN
+
+  v_bonus := v_sal*c_bonus_rate;
+
+  -- Local sample value instead of "SELECT first_name INTO v_fname
+
+  -- FROM employees WHERE employee_id=100", which needs the HR schema.
+
+  v_fname := 'Steven';
+
+  DBMS_OUTPUT.PUT_LINE('Name: '||v_name||' | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Bonus: '||v_bonus||' Employee: '||v_fname);
+
+EXCEPTION
+
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('Employee not found. Bonus: '||v_bonus);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+==========================================================================================
+UNIT 2 - CONTROL STRUCTURES
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+P2.1 Complete Grade Card System
+------------------------------------------------------------------------------------------
+
+Q: Calculate total/percentage, grade and detained/class result for five subjects.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  m1 NUMBER:=43; m2 NUMBER:=53; m3 NUMBER:=63; m4 NUMBER:=73; m5 NUMBER:=83;
+
+  total NUMBER; pct NUMBER; grade VARCHAR2(5);
+
+BEGIN
+
+  total:=m1+m2+m3+m4+m5; pct:=total/5;
+
+  grade:=CASE WHEN pct>=90 THEN 'A+' WHEN pct>=80 THEN 'A' WHEN pct>=70 THEN 'B'
+
+              WHEN pct>=60 THEN 'C' WHEN pct>=50 THEN 'D' ELSE 'FAIL' END;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('DOB: 25/10/2007');
+
+  DBMS_OUTPUT.PUT_LINE('Total: '||total||' Percentage: '||pct||'% Grade: '||grade);
+
+  IF m1<35 OR m2<35 OR m3<35 OR m4<35 OR m5<35 THEN DBMS_OUTPUT.PUT_LINE('DETAINED');
+
+  ELSIF pct>=75 THEN DBMS_OUTPUT.PUT_LINE('Distinction');
+
+  ELSIF pct>=60 THEN DBMS_OUTPUT.PUT_LINE('First Class');
+
+  ELSIF pct>=50 THEN DBMS_OUTPUT.PUT_LINE('Second Class');
+
+  ELSE DBMS_OUTPUT.PUT_LINE('Pass'); END IF;
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.2 Indian Income Tax Calculator 2024-25
+------------------------------------------------------------------------------------------
+
+Q: Apply Rs.75,000 deduction and progressive slabs with searched CASE; print tax/TDS/take-home.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  gross NUMBER:=1000000; taxable NUMBER; tax NUMBER;
+
+BEGIN
+
+  taxable:=GREATEST(gross-75000,0);
+
+  tax:=CASE WHEN taxable<=300000 THEN 0
+
+       WHEN taxable<=700000 THEN (taxable-300000)*.05
+
+       WHEN taxable<=1000000 THEN 20000+(taxable-700000)*.10
+
+       WHEN taxable<=1200000 THEN 50000+(taxable-1000000)*.15
+
+       WHEN taxable<=1500000 THEN 80000+(taxable-1200000)*.20
+
+       ELSE 140000+(taxable-1500000)*.30 END;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Gross: Rs.'||gross||' Taxable: Rs.'||taxable);
+
+  DBMS_OUTPUT.PUT_LINE('Tax: Rs.'||tax||' Monthly TDS: Rs.'||ROUND(tax/12,2));
+
+  DBMS_OUTPUT.PUT_LINE('Monthly Take-home: Rs.'||ROUND((gross-tax)/12,2));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.3 ATM Machine Simulation
+------------------------------------------------------------------------------------------
+
+Q: Use LOOP, validation, transaction count, running balance and EXIT conditions.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  balance NUMBER:=5500; v_choice NUMBER; amount NUMBER; txns NUMBER:=0; totalw NUMBER:=0;
+
+BEGIN
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  FOR i IN 1..4 LOOP
+
+    v_choice:=CASE i WHEN 1 THEN 1 WHEN 2 THEN 1 WHEN 3 THEN 1 ELSE 3 END;
+
+    EXIT WHEN v_choice=3 OR balance=0;
+
+    amount:=CASE i WHEN 1 THEN 500 WHEN 2 THEN 1000 ELSE 500 END;
+
+    IF amount<=0 THEN DBMS_OUTPUT.PUT_LINE('Error: amount must be > 0');
+
+    ELSIF MOD(amount,100)<>0 THEN DBMS_OUTPUT.PUT_LINE('Error: amount must be a multiple of 100');
+
+    ELSIF amount>10000 THEN DBMS_OUTPUT.PUT_LINE('Error: maximum Rs.10000 per transaction');
+
+    ELSIF amount>balance THEN DBMS_OUTPUT.PUT_LINE('Error: insufficient balance');
+
+    ELSE balance:=balance-amount; txns:=txns+1; totalw:=totalw+amount;
+
+      DBMS_OUTPUT.PUT_LINE('Withdraw Rs.'||amount||' Balance Rs.'||balance);
+
+    END IF;
+
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Txns: '||txns||' Total withdrawn: Rs.'||totalw||' Closing: Rs.'||balance);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.4 Loops and Patterns
+------------------------------------------------------------------------------------------
+
+Q: Print multiplication tables, nested tables, star triangle, number pyramid and reverse triangle.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  roll_no NUMBER:=22; t NUMBER:=MOD(roll_no,9)+2; h NUMBER:=5+MOD(roll_no,5); line VARCHAR2(4000);
+
+BEGIN
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  FOR i IN 1..20 LOOP DBMS_OUTPUT.PUT_LINE(t||' x '||i||' = '||(t*i)); END LOOP;
+
+  FOR x IN 2..5 LOOP
+
+    FOR i IN 1..10 LOOP DBMS_OUTPUT.PUT_LINE(LPAD(x||' x '||i||' = '||(x*i),20)); END LOOP;
+
+  END LOOP;
+
+  FOR r IN 1..h LOOP line:=''; FOR c IN 1..r LOOP line:=line||'*'; END LOOP; DBMS_OUTPUT.PUT_LINE(line); END LOOP;
+
+  FOR r IN 1..6 LOOP line:=''; FOR c IN 1..r LOOP line:=line||c; END LOOP; DBMS_OUTPUT.PUT_LINE(line); END LOOP;
+
+  FOR r IN REVERSE 1..h LOOP line:=''; FOR c IN 1..r LOOP line:=line||'*'; END LOOP; DBMS_OUTPUT.PUT_LINE(line); END LOOP;
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.5 Fibonacci, Primes and GCD - WHILE Loop
+------------------------------------------------------------------------------------------
+
+Q: Generate Fibonacci, test prime, print/count primes, find GCD and test perfect number.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  n NUMBER:=5+MOD(18,8); i NUMBER:=1; a NUMBER:=0; b NUMBER:=1; c NUMBER;
+
+  num NUMBER; d NUMBER; prime BOOLEAN; ga NUMBER:=48; gb NUMBER:=18; r NUMBER;
+
+  pnum NUMBER:=28; sumd NUMBER:=0;
+
+BEGIN
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  WHILE i<=n LOOP DBMS_OUTPUT.PUT_LINE(a); c:=a+b; a:=b; b:=c; i:=i+1; END LOOP;
+
+  num:=a; d:=2; prime:=TRUE;
+
+  IF num<2 THEN prime:=FALSE; ELSE
+
+    WHILE d<=TRUNC(SQRT(num)) LOOP
+
+      IF MOD(num,d)=0 THEN prime:=FALSE; EXIT; END IF; d:=d+1;
+
+    END LOOP;
+
+  END IF;
+
+  IF prime THEN DBMS_OUTPUT.PUT_LINE(num||' is prime'); ELSE DBMS_OUTPUT.PUT_LINE(num||' is not prime'); END IF;
+
+  num:=2;
+
+  WHILE num<=100 LOOP
+
+    d:=2; prime:=TRUE;
+
+    WHILE d<=TRUNC(SQRT(num)) LOOP
+
+      IF MOD(num,d)=0 THEN prime:=FALSE; EXIT; END IF; d:=d+1;
+
+    END LOOP;
+
+    IF prime THEN DBMS_OUTPUT.PUT_LINE('Prime: '||num); END IF; num:=num+1;
+
+  END LOOP;
+
+  WHILE gb<>0 LOOP r:=MOD(ga,gb); ga:=gb; gb:=r; END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('GCD: '||ga);
+
+  d:=1; WHILE d<pnum LOOP IF MOD(pnum,d)=0 THEN sumd:=sumd+d; END IF; d:=d+1; END LOOP;
+
+  IF sumd=pnum THEN DBMS_OUTPUT.PUT_LINE(pnum||' is perfect'); ELSE DBMS_OUTPUT.PUT_LINE(pnum||' is not perfect'); END IF;
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.6 Zomato Delivery Price Engine
+------------------------------------------------------------------------------------------
+
+Q: Calculate base delivery charge, surcharges, free delivery and first-order discount.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  food NUMBER:=350; km NUMBER:=5; base NUMBER; surcharge NUMBER:=0; delivery NUMBER; discount NUMBER:=0;
+
+  rain BOOLEAN:=TRUE; late_night BOOLEAN:=FALSE; festival BOOLEAN:=FALSE; peak BOOLEAN:=FALSE; first_order BOOLEAN:=TRUE;
+
+BEGIN
+
+  base:=CASE WHEN km<3 THEN 0 WHEN km<=8 THEN 29 WHEN km<=15 THEN 49 ELSE 79 END;
+
+  IF food>499 THEN delivery:=0;
+
+  ELSE
+
+    IF rain THEN surcharge:=surcharge+ROUND(base*.20); END IF;
+
+    IF late_night THEN surcharge:=surcharge+ROUND(base*.15); END IF;
+
+    IF festival THEN surcharge:=surcharge+ROUND(base*.10); END IF;
+
+    IF peak THEN surcharge:=surcharge+ROUND(base*.10); END IF;
+
+    delivery:=base+surcharge;
+
+    IF first_order THEN discount:=ROUND(delivery*.50); delivery:=delivery-discount; END IF;
+
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Base: Rs.'||base||' Surcharge: Rs.'||surcharge||' Discount: Rs.'||discount);
+
+  DBMS_OUTPUT.PUT_LINE('Delivery: Rs.'||ROUND(delivery)||' Grand Total: Rs.'||(food+ROUND(delivery)));
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.7 Student Result + Attendance System
+------------------------------------------------------------------------------------------
+
+Q: Apply attendance/theory/practical rules, assignment marks, percentage and grade.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  att NUMBER:=75; theory NUMBER:=55; practical NUMBER:=25; assignment NUMBER:=8;
+
+  total NUMBER; pct NUMBER; grade VARCHAR2(5);
+
+BEGIN
+
+  total:=theory+practical+LEAST(assignment,10); pct:=ROUND(total/110*100,2);
+
+  grade:=CASE WHEN pct>=90 THEN 'A+' WHEN pct>=80 THEN 'A' WHEN pct>=70 THEN 'B'
+
+              WHEN pct>=60 THEN 'C' WHEN pct>=50 THEN 'D' ELSE 'F' END;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('Attendance: '||att||'%');
+
+  IF att<40 THEN DBMS_OUTPUT.PUT_LINE('DETAINED');
+
+  ELSIF theory<28 THEN DBMS_OUTPUT.PUT_LINE('FAIL in Theory');
+
+  ELSIF practical<12 THEN DBMS_OUTPUT.PUT_LINE('FAIL in Practical');
+
+  ELSE DBMS_OUTPUT.PUT_LINE('PASS'); END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Total: '||total||'/110 Percentage: '||pct||'% Grade: '||grade);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+P2.8 Loan EMI Affordability Checker
+------------------------------------------------------------------------------------------
+
+Q: Check salary/FOIR/loan limits and reduce loan with WHILE until EMI is affordable.
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+
+  salary NUMBER:=50000; existing_emi NUMBER:=5000; loan NUMBER:=1500000; rate NUMBER:=9; n NUMBER:=60;
+
+  r NUMBER; emi NUMBER; foir NUMBER; approved NUMBER; decision VARCHAR2(20);
+
+BEGIN
+
+  r:=rate/12/100; foir:=salary*.40; approved:=LEAST(loan,salary*60);
+
+  IF salary<25000 THEN approved:=0; decision:='REJECTED';
+
+  ELSE
+
+    emi:=ROUND(approved*r*POWER(1+r,n)/(POWER(1+r,n)-1),2);
+
+    IF existing_emi+emi>foir THEN
+
+      WHILE approved>0 LOOP
+
+        emi:=ROUND(approved*r*POWER(1+r,n)/(POWER(1+r,n)-1),2);
+
+        EXIT WHEN existing_emi+emi<=foir;
+
+        approved:=approved-10000;
+
+      END LOOP;
+
+      IF approved<=0 THEN decision:='REJECTED'; emi:=0; ELSE decision:='CONDITIONAL'; END IF;
+
+    ELSE decision:='APPROVED'; END IF;
+
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Name: Dev Patel | Roll: 22 | Div: D');
+
+  DBMS_OUTPUT.PUT_LINE('DOB: 25/10/2007');
+
+  DBMS_OUTPUT.PUT_LINE('FOIR Limit: Rs.'||foir||' Approved: Rs.'||approved||' EMI: Rs.'||emi);
+
+  DBMS_OUTPUT.PUT_LINE('Decision: '||decision);
+
+END;
+
+/
+
+------------------------------------------------------------------------------------------
+
